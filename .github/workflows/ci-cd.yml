@@ -110,8 +110,9 @@ jobs:
           docker push "$IMAGE:$GITHUB_SHA"
           docker push "$IMAGE:latest"
 
+  # Skipped until the repository variable DEPLOY_ENABLED is set to "true" (see README).
   deploy:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && vars.DEPLOY_ENABLED == 'true'
     needs: image
     runs-on: ubuntu-24.04
     timeout-minutes: 20

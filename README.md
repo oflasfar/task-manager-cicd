@@ -6,6 +6,9 @@ A small FastAPI + PostgreSQL API with a complete CI/CD pipeline: every push to `
 linted, tested, built, scanned, published to GHCR and deployed to a Linux VPS over SSH,
 with automatic rollback when the health check fails.
 
+> **Status:** there is no live server. The deployment job is skipped until it is
+> [enabled](#4-enable-the-deployment); the deploy and rollback script was tested locally.
+
 ## Architecture
 
 ```mermaid
@@ -97,7 +100,7 @@ Everything is in [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml).
 | `test`: pytest against a PostgreSQL service | ✅ | ✅ |
 | `image`: cached build, Trivy scan | ✅ | ✅ |
 | `image`: push to GHCR (`<commit SHA>` and `latest`) | – | ✅ |
-| `deploy`: SSH, migrate, switch, check, roll back if needed | – | ✅ |
+| `deploy`: SSH, migrate, switch, check, roll back if needed | – | ✅ if enabled |
 
 The scan blocks on HIGH and CRITICAL vulnerabilities that have a fix available.
 
@@ -148,6 +151,11 @@ them or paste them in an issue or a chat.
 | `DOMAIN` | For example `tasks.example.com` |
 
 `GITHUB_TOKEN` is provided by GitHub; there is nothing to create for GHCR.
+
+### 4. Enable the deployment
+
+In **Settings → Secrets and variables → Actions → Variables**, create the repository variable
+`DEPLOY_ENABLED` with the value `true`. The next push to `main` deploys.
 
 PostgreSQL reads its password only when its volume is first created. To change it later, also run
 `ALTER USER` in the database.
